@@ -222,6 +222,15 @@ bool Teclado::proximoEvento(EventoTecla& ev) {
   return true;
 }
 
+uint32_t Teclado::assinaturaDosFios(const int* fios, int quantos) {
+  uint32_t h = 2166136261u;                 // FNV-1a sobre os números dos pinos
+  for (int i = 0; i < quantos; i++) {
+    h ^= (uint32_t)(fios[i] + 1);
+    h *= 16777619u;
+  }
+  return h ? h : 1;
+}
+
 bool Teclado::validarGrade(const uint8_t m[TECLAS], int linhas[4], int colunas[3]) {
   for (int i = 0; i < TECLAS; i++) {
     if (m[i] == SEM_PAR) return false;

@@ -63,7 +63,7 @@ Para sair da protoboard: uma PCB encomendada (51,5 × 82,7 mm, 0,8 mm de espessu
 - **O guia de montagem** ([página "Montagem do Tijolo"](https://claude.ai/artifact/CuJ8r7VZzr5Dn8WH7geubx), privada até ser compartilhada) tem as medidas das peças, o que comprar, como encomendar a PCB e imprimir a caixa, os 8 passos da montagem e a vista 3D.
 - **Os arquivos prontos** estão em [`montagem/fabricar/`](montagem/fabricar/LEIA-ME.md): os Gerbers da PCB e os STL da caixa.
 - **Os scripts** que geram a PCB, a caixa e o guia estão em [`montagem/`](montagem/README.md).
-- **O firmware**: com `#define MONTAGEM_PLACA 2` no `config.h`, os botões passam a ser de verdade (verde no IO35, vermelho no IO21, que acorda a ESP32) e o teclado usa IO37, IO15, IO17, IO40, IO16, IO39 e IO38. A tela fica com os pinos para baixo, na rotação normal. Depois de gravar, ensine o teclado de novo (segure o 1 enquanto aparece "Ligando o modem…").
+- **O firmware** já vem para esta montagem (`#define MONTAGEM_PLACA 2` no `config.h`): os botões são de verdade (verde no IO35, vermelho no IO21, que acorda a ESP32), o teclado usa IO37, IO15, IO17, IO40, IO16, IO39 e IO38, e a imagem gira 180°, porque a tela fica com os pinos para baixo. Na primeira vez que liga depois de gravar, o Tijolo percebe que os fios do teclado são outros e pede as 12 teclas de novo. Para a protoboard, use `MONTAGEM_PLACA 0`.
 
 ## Gravar e abrir o monitor
 
@@ -82,7 +82,9 @@ Para sair da protoboard: uma PCB encomendada (51,5 × 82,7 mm, 0,8 mm de espessu
 
 As bolinhas verde e vermelha no pé da tela mostram o 1 e o 3: a tecla 1 fica embaixo do canto esquerdo da tela, a 3 do direito.
 
-Se o teclado for trocado ou religado em outra ordem: segure o 1 enquanto aparece "Ligando o modem…", ou digite `teclado aprender` no monitor.
+Se o teclado for trocado ou religado em outra ordem: digite `teclado aprender` no monitor ou, com os botões de verdade, segure o verde enquanto aparece "Ligando o modem…". Segurar o 1 só serve se ele continuar nos mesmos dois fios. Quando o que muda é a montagem (`MONTAGEM_PLACA`), o Tijolo percebe sozinho e pede as teclas de novo ao ligar.
+
+Se a imagem aparecer de cabeça para baixo: `tela girar` no monitor. O Tijolo vira a imagem, guarda a escolha e reinicia.
 
 ## Mensagens (Fase 3)
 
@@ -257,7 +259,8 @@ A tela escurece depois de 15 s sem uso e apaga em 30 s; a primeira tecla depois 
 - **A tela fica toda branca depois do "Ligando", ou de repente** (ela já mostrou imagem): o controlador da tela se perdeu. O resto do telefone continua funcionando e o Tijolo tenta consertar sozinho; no monitor, `tela reiniciar` refaz na hora. Para achar a causa, veja [Diagnóstico da tela branca](#diagnóstico-da-tela-branca). Se acontecer sempre na mesma tecla, confira os fios do teclado: os 7 têm de estar só em IO40, IO39, IO38, IO15, IO16, IO37 e IO21.
 - **Tela branca desde que liga, só com a luz acesa**: algum fio de dados (SCK, MOSI, CS, DC, RESET) fora do lugar. O IO47 é vizinho do IO1: fácil de trocar. `tela teste` desenha faixas coloridas.
 - **Chuvisco ou riscos**: fios compridos para 40 MHz. No `config.h`, `TELA_SPI_HZ = 27000000`.
-- **Vermelho e azul trocados / fundo branco / de cabeça para baixo**: `TELA_TROCAR_RGB`, `TELA_INVERTER_CORES` e `TELA_ROTACAO = 2` no `config.h`.
+- **Vermelho e azul trocados / fundo branco**: `TELA_TROCAR_RGB` e `TELA_INVERTER_CORES` no `config.h`.
+- **Imagem de cabeça para baixo**: `tela girar` no monitor (fica guardado), ou `TELA_ROTACAO` no `config.h`.
 - **Tela sem luz nenhuma**: confira VCC, GND e o LED no IO36. Ligando o LED direto no 3V3 ela deve acender; se for assim que você quiser deixar, ponha `TELA_LUZ = -1`.
 - **"Algo não bateu" ao configurar o teclado, ou teclas mudas**: fio solto ou dois fios no mesmo pino. `teclado teste` mostra o par de fios de cada tecla.
 - **Segurar o 1 ou o 3 não faz nada**: `teclado teste` mostra "verde (tecla 1 segurada)" depois de 0,8 s. Se mostrar outra tecla, o mapa do teclado está trocado: `teclado aprender`.

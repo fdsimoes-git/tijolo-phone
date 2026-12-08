@@ -111,6 +111,10 @@ public:
   // Confere se os 12 pares formam a grade 4x3 de um teclado de telefone.
   // Devolve os fios das linhas (1 2 3 / 4 5 6 / 7 8 9 / * 0 #) e das colunas.
   static bool validarGrade(const uint8_t mapa[TECLAS], int linhas[4], int colunas[3]);
+  // Impressão digital dos fios (os pinos, na ordem do config.h). O mapa
+  // aprendido só vale para os fios com que foi aprendido: guardada junto
+  // com ele, ela mostra quando os fios mudaram. Nunca é 0.
+  static uint32_t assinaturaDosFios(const int* fios, int quantos);
   static char teclaDoIndice(int i) { return ORDEM[i]; }
 
 private:

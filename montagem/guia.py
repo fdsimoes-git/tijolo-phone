@@ -464,7 +464,7 @@ tiver o de 100 pF, deixe o lugar do C4 vazio: funciona sem ele.</div>""",
          "Atrás da placa, nenhuma perna passa de 1,5 mm."]))
 
     passos.append(passo(3, "tela", "A tela", "20 minutos", f"""
-<p>A tela é soldada na PCB pelos pinos dela, com os pinos para baixo: a posição normal. O plástico amarelo dos pinos
+<p>A tela é soldada na PCB pelos pinos dela, com os pinos para baixo. O plástico amarelo dos pinos
 encosta na PCB e serve de calço. Só os 9 primeiros pinos são usados; os outros 5 são do toque, que esta tela não tem.</p>
 <ol class="faz">
   <li><b>Corte 4 pinos da tela</b>: contando a partir do VCC, o 10º, o 11º, o 12º e o 13º (T_CLK, T_CS, T_DIN e T_DO). Corte
@@ -557,10 +557,11 @@ cabos.</p>
   <li>Ponha a pilha no suporte, conferindo o + e o − gravados nele.</li>
   <li>Encaixe o conjunto da PCB (com a tela e o teclado) nos pinos da LILYGO. Desça reto e aperte sobre o teclado, sem
   pressa, até a PCB assentar nos pilares e a ponta da tela, nas torres.</li>
-  <li>No arquivo <code>include/config.h</code>, troque para <code>#define MONTAGEM_PLACA 2</code> e grave o firmware pelo
-  USB-C da abertura da direita.</li>
-  <li>Ensine o teclado: segure o 1 enquanto aparece "Ligando o modem…" e aperte as teclas que a tela pedir. (Ou mande
-  <code>teclado aprender</code> no Monitor Serial.)</li>
+  <li>Grave o firmware pelo USB-C da abertura da direita. Ele já vem para esta montagem: no <code>include/config.h</code>,
+  a linha é <code>#define MONTAGEM_PLACA 2</code>. Ao ligar, o Monitor Serial mostra "Montagem: PCB da frente".</li>
+  <li>Ensine o teclado: na primeira vez que liga com esse firmware, a tela pede as 12 teclas, uma por uma. Para refazer
+  depois, segure o <b>botão verde</b> enquanto aparece "Ligando o modem…" ou mande <code>teclado aprender</code> no Monitor
+  Serial.</li>
   <li>Teste antes de fechar: as 12 teclas, o verde e o vermelho, uma ligação (para ouvir e falar) e uma mensagem.</li>
 </ol>
 <div class="nota">O vermelho segurado desliga o Tijolo; segurado de novo por 1 segundo, liga. A chave da LILYGO só precisa ser
@@ -764,8 +765,8 @@ Se não for isso, me avise antes de encomendar a PCB.</p>
 <p>As medidas vêm dos desenhos dos fabricantes; onde você mediu a peça, vale a sua medida. Três coisas mudaram em relação ao
 desenho anterior, o da placa ilhada:</p>
 <ul>
-  <li><b>A tela fica com os pinos para baixo</b>, que é a posição normal dela: a imagem não precisa girar. O vidro não fica no
-  meio da plaquinha, e o soquete do cartão SD, atrás, tem {mm(P.T.sd_altura)} mm de altura.</li>
+  <li><b>A tela fica com os pinos para baixo.</b> Nessa posição o firmware gira a imagem 180°. O vidro não fica no meio da
+  plaquinha, e o soquete do cartão SD, atrás, tem {mm(P.T.sd_altura)} mm de altura.</li>
   <li><b>O teclado entra inteiro.</b> Não precisa abrir nem medir por dentro. A caixa ficou da largura dele.</li>
   <li><b>Nenhuma solda fica em cima da pilha.</b> Por isso os 4 pinos do toque da tela são cortados e os botões ficam perto das
   bordas.</li>
@@ -859,9 +860,15 @@ do fundo levantarem da mesa, use aba (brim).</p>
   rosca mais funda e ainda pega. Nos dois de baixo, que fecham a caixa, também cabe um M2 × 10. Se nem assim firmar, ponha
   uma lasca de palito de dente no furo e aperte de novo.</li>
   <li><b>A tela fica branca ou sem imagem</b>: confira o firmware (<code>MONTAGEM_PLACA 2</code>) e as soldas dos 9 primeiros
-  pinos. Se a imagem aparecer de cabeça para baixo, mude <code>TELA_ROTACAO</code> no <code>config.h</code>.</li>
-  <li><b>Uma tecla, ou uma fileira inteira, não responde</b>: é uma perninha da aba do teclado. Refaça a solda e ensine o
-  teclado de novo.</li>
+  pinos.</li>
+  <li><b>A imagem aparece de cabeça para baixo</b>: mande <code>tela girar</code> no Monitor Serial. O Tijolo vira a imagem,
+  guarda a escolha e reinicia.</li>
+  <li><b>Nenhuma tecla responde, ou saem trocadas</b>: o firmware gravado não é o da PCB, ou falta ensinar o teclado (passo
+  7). Com o firmware da PCB, o Monitor Serial mostra "Montagem: PCB da frente" ao ligar, e os botões verde e vermelho
+  funcionam.</li>
+  <li><b>Uma tecla, ou uma fileira inteira, não responde</b>: é uma perninha da aba do teclado. Para achar qual, mande
+  <code>teclado teste</code> e depois <code>teclado aprender</code> no Monitor Serial: a cada tecla apertada ele mostra os dois
+  fios dela, e o fio que nunca aparece é o da solda ruim. Refaça a solda e ensine o teclado de novo.</li>
   <li><b>As pontas das pernas das barras não aparecem na frente da PCB</b> (passo 4): uma barra fêmea não está encaixada até o
   fim nos pinos da LILYGO, ou a LILYGO não assentou nos 4 pilares.</li>
   <li><b>Um botão fica sempre apertado</b>: a chave táctil é mais alta que {mm(P.CHAVE_TACTIL_ALTURA + P.BOTAO_JOGO - 0.1)} mm.

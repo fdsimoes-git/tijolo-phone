@@ -374,6 +374,7 @@ public:
   void salvarTeclado(const uint8_t m[Teclado::TECLAS]) override {
     teclado.definirMapa(m);
     memoria.putBytes("teclado", m, Teclado::TECLAS);
+    memoria.putUInt("tecladofios", Teclado::assinaturaDosFios(TECLADO_FIOS, 7));   // de que fios é este mapa
     avisar("Mapa do teclado guardado.");
   }
   bool enviarSms(const std::string& n, const std::string& t) override {
@@ -598,6 +599,7 @@ void ajuda() {
     "  teclado teste          mostra aqui cada tecla (e botão) (de novo: desliga)\n"
     "  tela teste             desenha cores e letras para conferir a tela\n"
     "  tela reiniciar         reconfigura a tela (se ela ficar toda branca)\n"
+    "  tela girar             vira a imagem de cabeça para baixo e guarda (reinicia a placa)\n"
     "  tela diag              diagnóstico da tela branca (veja o README)\n"
     "  tela vigia <ms>        sem o fio MISO: reenvio às cegas a cada <ms> (0 = desliga)\n"
     "  tela spi <MHz>         velocidade da tela, ex.: tela spi 10 (reinicia a placa)\n"
@@ -1464,6 +1466,17 @@ void executar(String linha) {
     }
     return;
   }
+  if (cmd == "tela" && resto == "girar") {
+    // A imagem saiu de cabeça para baixo? Vira 180° em relação ao config.h e guarda.
+    const bool girar = !memoria.getUChar("telagira", 0);
+    if (girar) memoria.putUChar("telagira", 1);
+    else memoria.remove("telagira");
+    Serial.printf("Imagem %s. Fica guardado. Reiniciando a placa...\n",
+                  girar ? "virada 180 graus" : "de volta à posição do config.h");
+    Serial.flush();
+    delay(300);
+    ESP.restart();
+  }
   if (cmd == "tela" && resto == "teste") { telaDeTeste(); return; }
   if (cmd == "tela" && resto == "reiniciar") {
     if (!temTela) { Serial.println("A tela não iniciou no começo: confira os fios e reinicie a placa."); return; }
@@ -1792,6 +1805,13 @@ void setup() {
   medidor.begin(PINO_MEDIR_3V3, PINO_BATERIA);
 
   Serial.println(F("\n=== Tijolo · Fase 4: SMS, caixa de mensagens e WhatsApp (pela ponte) ==="));
+#if MONTAGEM_PLACA == 2
+  Serial.println(F("Montagem: PCB da frente, com os botões verde e vermelho (MONTAGEM_PLACA 2)."));
+#elif MONTAGEM_PLACA == 1
+  Serial.println(F("Montagem: placa ilhada da frente (MONTAGEM_PLACA 1)."));
+#else
+  Serial.println(F("Montagem: protoboard (MONTAGEM_PLACA 0)."));
+#endif
 
   // Memória. A PSRAM pode perder os dados quando a alimentação oscila (o
   // modem e o alto-falante puxando corrente), sem a ESP32 reiniciar. Por
@@ -1818,8 +1838,10 @@ void setup() {
     quadro.usar(pontos);
     uint8_t spiMhz = memoria.getUChar("telaspi", 0);         // comando "tela spi"
     if (spiMhz < 8 || spiMhz > 80) spiMhz = 0;
+    const bool girada = memoria.getUChar("telagira", 0);     // comando "tela girar"
+    const uint8_t rotacao = girada ? (uint8_t)(TELA_ROTACAO ^ 2) : TELA_ROTACAO;
     ConfigTela ct{TELA_SCK, TELA_MOSI, TELA_CS, TELA_DC, TELA_RST, TELA_LUZ,
-                  spiMhz ? spiMhz * 1000000UL : TELA_SPI_HZ, TELA_ROTACAO, TELA_INVERTER_CORES,
+                  spiMhz ? spiMhz * 1000000UL : TELA_SPI_HZ, rotacao, TELA_INVERTER_CORES,
                   TELA_TROCAR_RGB, TELA_LUZ_HZ, TELA_VIGIA_MS, TELA_MISO, TELA_CONFERIR_MS};
     temTela = tela.begin(ct);
     if (temTela && memoria.getUChar("telalvd", 0)) {        // comando "tela detector"
@@ -1846,9 +1868,17 @@ void setup() {
   teclado.begin(TECLADO_FIOS, 7, BOTAO_VERDE, BOTAO_VERMELHO, acesso);
   teclado.teclasComoBotoes(TECLA_COMO_VERDE, TECLA_COMO_VERMELHO);
   uint8_t mapa[Teclado::TECLAS];
-  const bool temMapa = memoria.isKey("teclado") &&
+  // O mapa guardado só vale para os fios com que foi aprendido. Um mapa sem a impressão digital
+  // dos fios é de antes de ela existir, quando só havia a montagem na protoboard.
+  const bool mapaDestesFios =
+      memoria.isKey("tecladofios")
+          ? memoria.getUInt("tecladofios", 0) == Teclado::assinaturaDosFios(TECLADO_FIOS, 7)
+          : MONTAGEM_PLACA == 0;
+  const bool temMapa = mapaDestesFios && memoria.isKey("teclado") &&
                        memoria.getBytes("teclado", mapa, Teclado::TECLAS) == Teclado::TECLAS;
   if (temMapa) teclado.definirMapa(mapa);
+  else if (memoria.isKey("teclado"))
+    Serial.println(F("O teclado foi aprendido com outros fios (outra montagem): a tela vai pedir as 12 teclas de novo."));
   // Verde (o 1) segurado enquanto o Tijolo liga: aprende o teclado de novo
   bool verdeNoBoot = teclado.segurando(TECLA_VERDE);
 

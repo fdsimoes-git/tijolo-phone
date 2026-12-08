@@ -11,7 +11,7 @@ Como fica (de trás para a frente):
     liga a aba do teclado;
   - o teclado 3×4 do Felipe, INTEIRO (não precisa abrir), colado na PCB com
     fita dupla face de espuma;
-  - a tela com os pinos para baixo, que é a posição normal dela.
+  - a tela com os pinos para baixo (o firmware gira a imagem 180°).
 
 Coordenadas, em mm, olhando o Tijolo de frente (a tela em cima):
   X: da esquerda para a direita, a partir da parede da esquerda (por dentro)
@@ -103,8 +103,8 @@ J2 = ["TX", "RX", "3V3", "GND", "IO2", "IO3", "IO41", "IO40", "IO39", "IO38", "I
 
 # ---------------------------------------------------------------------------
 # Tela 2,4" SPI ILI9341 sem toque (LCDWiki MSP2401). Coordenadas próprias:
-# de frente, com os pinos embaixo (a posição normal: a imagem fica em pé com
-# a rotação 0); u da borda esquerda, v da borda de baixo (a dos pinos).
+# de frente, com os pinos embaixo (como ela fica na PCB; a imagem fica em pé
+# com a rotação 2); u da borda esquerda, v da borda de baixo (a dos pinos).
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Tela:

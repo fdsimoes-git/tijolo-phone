@@ -363,6 +363,19 @@ int main() {
   passar(60);
   resumo();
 
+  // --- a impressão digital dos fios: muda quando um pino muda ou troca de lugar
+  {
+    const int protoboard[7] = {40, 39, 38, 15, 16, 37, 21};
+    const int pcb[7] = {40, 39, 38, 15, 16, 37, 17};
+    const int trocados[7] = {39, 40, 38, 15, 16, 37, 17};
+    const uint32_t a = Teclado::assinaturaDosFios(protoboard, 7);
+    CONFERE(a != 0);
+    CONFERE(a == Teclado::assinaturaDosFios(PINOS, 7));          // os mesmos pinos: a mesma
+    CONFERE(a != Teclado::assinaturaDosFios(pcb, 7));            // um pino diferente
+    CONFERE(Teclado::assinaturaDosFios(pcb, 7) != Teclado::assinaturaDosFios(trocados, 7));
+    CONFERE(Teclado::assinaturaDosFios(pcb, 7) != Teclado::assinaturaDosFios(pcb, 6));
+  }
+
   printf("\n%d verificações, %d falha(s)\n", verificacoes, falhas);
   return falhas ? 1 : 0;
 }

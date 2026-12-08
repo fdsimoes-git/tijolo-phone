@@ -18,7 +18,7 @@ alto-falante e o do microfone) e a antena.
   pilares do fundo têm pino, que entra nos furos dela (Ø 2,55), e os outros dois recebem parafusos M2 × 5.
 - **A PCB da frente** (51,5 × 82,7 mm, 0,8 mm) encaixa nos pinos com duas barras fêmea de perna longa e passa 0,6 mm acima
   da pilha. Nenhuma solda fica em cima da pilha: o script confere.
-- **A tela** é soldada na PCB pelos próprios pinos, com os pinos para baixo, que é a posição normal dela (rotação 0). Os
+- **A tela** é soldada na PCB pelos próprios pinos, com os pinos para baixo. Nessa posição o firmware gira a imagem 180° (`TELA_ROTACAO` 2). Os
   quatro pinos do toque que cairiam em cima da pilha são cortados; no lugar deles a PCB tem furos sem cobre, que escondem os
   toquinhos. A ponta de cima da tela apoia em duas torres do fundo, ao lado do alto-falante.
 - **O teclado** fica colado na PCB com fita dupla face de espuma. A aba dos contatos se liga à PCB por 7 perninhas de fio.
@@ -118,9 +118,13 @@ IO16 e IO17) são pinos que conseguem acordar a ESP32.
 
 ## O firmware (`MONTAGEM_PLACA 2`)
 
-Com `#define MONTAGEM_PLACA 2` no `include/config.h`, os botões verde e vermelho passam a ser de verdade (IO35 e IO21; o
-vermelho acorda a ESP32) e o teclado usa os 7 pinos da tabela acima. A tela fica na rotação 0. Depois de gravar, ensine o
-teclado de novo: segure o 1 enquanto aparece "Ligando o modem…" (ou `teclado aprender` no Monitor Serial).
+O `include/config.h` já vem com `#define MONTAGEM_PLACA 2`: os botões verde e vermelho são de verdade (IO35 e IO21; o
+vermelho acorda a ESP32), o teclado usa os 7 pinos da tabela acima e a imagem gira 180° (`TELA_ROTACAO` 2), porque a tela
+fica com os pinos para baixo. Se a imagem ainda aparecer de cabeça para baixo, `tela girar` no Monitor Serial vira e guarda.
+
+Na primeira vez que liga com este firmware, o Tijolo percebe que o mapa do teclado guardado é de outros fios (os da
+protoboard) e pede as 12 teclas de novo. Para refazer depois: segure o botão verde enquanto aparece "Ligando o modem…", ou
+`teclado aprender` no Monitor Serial.
 
 ## Para imprimir
 
