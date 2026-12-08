@@ -706,6 +706,7 @@ pilha, puxe o conjunto da PCB reto para cima: ele desencaixa dos pinos e a LILYG
 
     corpo = f"""
 <title>Montagem do Tijolo</title>
+<meta name="claude:search" content="Guia de montagem do Tijolo, um celular simples feito em casa com uma placa ESP32 e um modem 4G. Traz as medidas das peças, a lista de compras, como encomendar a placa de circuito e imprimir a caixa em 3D, e oito passos de solda e montagem, com caixas de conferência. É uma página de manual técnico, com uma vista 3D que gira, desenhos da placa e tabelas. Também serve como manual de montagem ou roteiro de bancada de um dumbphone.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
